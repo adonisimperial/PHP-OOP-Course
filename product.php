@@ -1,4 +1,6 @@
 <?php
+    session_start();
+
     require_once "config/Database.php";
     require_once "class/Product.php";
     require_once "partials/header.php";
@@ -30,7 +32,16 @@
         $stmt->name = $_POST["name"];
         $stmt->price = $_POST["price"];
         $stmt->photo = $_POST["photo"];
-        $stmt->create();
+
+        if ($stmt->create()) {
+            $_SESSION["success_msg"] = "Product saved successfully.";
+        } else {
+            $_SESSION["failed_msg"] = "Product failed to save. Please check your input";
+        }
+
+        header("Location: product.php");
+        exit();
+        //echo "<script>window.location.href = 'product.php';</script>";
     }
 
     //echo "<pre>";
@@ -39,6 +50,23 @@
 ?>
 
     <h1>Product CRUD</h1>
+
+    <?php if (isset($_SESSION["success_msg"])) : ?>
+        <div class="card theme-success">
+            <div class="card-body alert theme-success">
+                <?= $_SESSION["success_msg"] ?>
+            </div>
+        </div>
+        <?php unset($_SESSION["success_msg"]) ?>
+    <?php endif ?>
+    <?php if (isset($_SESSION["failed_msg"])) : ?>
+        <div class="card theme-danger">
+            <div class="card-body alert theme-danger">
+                <?= $_SESSION["failed_msg"] ?>
+            </div>
+        </div>
+        <?php unset($_SESSION["failed_msg"]) ?>
+    <?php endif ?>
 
     <form action="" method="post">
         <label for="search" class="form-label mb-2">Search</label>

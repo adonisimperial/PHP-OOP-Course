@@ -27,10 +27,15 @@ class Product {
     }
 
     function create() {
-        $stmt = $this->conn->prepare("INSERT INTO products SET name = ?, price = ?, photo = ?");
-        $stmt->bindParam(1, $this->name);
-        $stmt->bindParam(2, $this->price);
-        $stmt->bindParam(3, $this->photo);
-        $stmt->execute();
+        try {
+            $stmt = $this->conn->prepare("INSERT INTO products SET name = ?, price = ?, photo = ?");
+            $stmt->bindParam(1, $this->name);
+            $stmt->bindParam(2, $this->price);
+            $stmt->bindParam(3, $this->photo);
+            
+            return $stmt->execute();
+        } catch (PDOException $e) {
+            return false;
+        }
     }
 }
