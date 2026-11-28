@@ -1,5 +1,9 @@
 <?php
 class Product {
+    public $name;
+    public $price;
+    public $photo;
+
     public $conn;
 
     function __construct($db){
@@ -11,5 +15,22 @@ class Product {
         $stmt->execute();
         
         return $stmt;
+    }
+
+    function search($item) {
+        $stmt = $this->conn->prepare("SELECT * from products WHERE name LIKE ?");
+        $search = "%" . $item . "%";
+        $stmt->bindParam(1, $search);
+        $stmt->execute();
+
+        return $stmt;
+    }
+
+    function create() {
+        $stmt = $this->conn->prepare("INSERT INTO products SET name = ?, price = ?, photo = ?");
+        $stmt->bindParam(1, $this->name);
+        $stmt->bindParam(2, $this->price);
+        $stmt->bindParam(3, $this->photo);
+        $stmt->execute();
     }
 }
