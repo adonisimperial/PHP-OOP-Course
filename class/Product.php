@@ -1,5 +1,6 @@
 <?php
 class Product {
+    public $id;
     public $name;
     public $price;
     public $photo;
@@ -32,7 +33,32 @@ class Product {
             $stmt->bindParam(1, $this->name);
             $stmt->bindParam(2, $this->price);
             $stmt->bindParam(3, $this->photo);
+
+            return $stmt->execute();
+        } catch (PDOException $e) {
+            return false;
+        }
+    }
+
+    function update() {
+        try {
+            $stmt = $this->conn->prepare("UPDATE products SET name = ?, price = ?, photo = ? WHERE id = ?");
+            $stmt->bindParam(1, $this->name);
+            $stmt->bindParam(2, $this->price);
+            $stmt->bindParam(3, $this->photo);
+            $stmt->bindParam(4, $this->id);
             
+            return $stmt->execute();
+        } catch (PDOException $e) {
+            return false;
+        }
+    }
+
+    function delete() {
+        try {
+            $stmt = $this->conn->prepare("DELETE FROM products WHERE id = ?");
+            $stmt->bindParam(1, $this->id);
+
             return $stmt->execute();
         } catch (PDOException $e) {
             return false;

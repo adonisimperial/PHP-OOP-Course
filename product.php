@@ -1,6 +1,6 @@
 <?php
     session_start();
-
+    
     require_once "config/Database.php";
     require_once "class/Product.php";
     require_once "partials/header.php";
@@ -33,15 +33,43 @@
         $stmt->price = $_POST["price"];
         $stmt->photo = $_POST["photo"];
 
-        if ($stmt->create()) {
+        if ($stmt->create()) {  // true; execute
             $_SESSION["success_msg"] = "Product saved successfully.";
-        } else {
-            $_SESSION["failed_msg"] = "Product failed to save. Please check your input";
+        } else {    // false
+            $_SESSION["failed_msg"] = "Product failed to save. Please check your input.";
         }
 
-        header("Location: product.php");
+        header("location: product.php");
         exit();
-        //echo "<script>window.location.href = 'product.php';</script>";
+    }
+
+    if (isset($_POST["btnUpdate"])) {
+        $stmt->id = $_POST["id"];
+        $stmt->name = $_POST["name"];
+        $stmt->price = $_POST["price"];
+        $stmt->photo = $_POST["photo"];
+
+        if ($stmt->update()) {  // true; execute
+            $_SESSION["success_msg"] = "Product updated successfully.";
+        } else {    // false
+            $_SESSION["failed_msg"] = "Product failed to update. Please check your input.";
+        }
+
+        header("location: product.php");
+        exit();
+    }
+
+    if (isset($_POST["btnDelete"])) {
+        $stmt->id = $_POST["id"];
+        
+        if ($stmt->delete()) {  // true; execute
+            $_SESSION["success_msg"] = "Product deleted successfully.";
+        } else {    // false
+            $_SESSION["failed_msg"] = "Product failed to delete. Please check your input.";
+        }
+
+        header("location: product.php");
+        exit();
     }
 
     //echo "<pre>";
@@ -53,18 +81,21 @@
 
     <?php if (isset($_SESSION["success_msg"])) : ?>
         <div class="card theme-success">
-            <div class="card-body alert theme-success">
+            <div class="card-body">
                 <?= $_SESSION["success_msg"] ?>
             </div>
         </div>
+
         <?php unset($_SESSION["success_msg"]) ?>
     <?php endif ?>
+
     <?php if (isset($_SESSION["failed_msg"])) : ?>
         <div class="card theme-danger">
-            <div class="card-body alert theme-danger">
+            <div class="card-body">
                 <?= $_SESSION["failed_msg"] ?>
             </div>
         </div>
+
         <?php unset($_SESSION["failed_msg"]) ?>
     <?php endif ?>
 
@@ -108,14 +139,67 @@
                 <th scope="col">#</th>
                 <th scope="col">Product</th>
                 <th scope="col">Price</th>
+                <th scope="col">Action</th>
             </tr>
         </thead>
         <tbody>
-            <?php foreach($products as $product) : ?>
+            <?php foreach($products as $key => $product) : ?>
                 <tr>
                     <th scope="row"><?= $product["id"] ?></th>
                     <td><?= $product["name"] ?></td>
                     <td><?= $product["price"] ?></td>
+                    <td>
+                        <button type="button" name="btnEdit" class="btn-solid btn-sm" commandfor="invokerDialog<?= $key ?>" command="show-modal">
+                            Edit
+                        </button>
+
+                        <button type="button" name="btnDelete" class="btn-solid btn-sm theme-danger" commandfor="invokerDialog1<?= $key ?>" command="show-modal">
+                            Delete
+                        </button>
+
+                        <form action="" method="post">
+                            <dialog class="dialog" id="invokerDialog<?= $key ?>" aria-labelledby="invokerDialogLabel">
+                                <div class="dialog-header">
+                                    <h1 class="dialog-title" id="invokerDialogLabel">Edit Product</h1>
+                                    <button type="button" class="btn-close" commandfor="invokerDialog<?= $key ?>" command="close" aria-label="Close"></button>
+                                </div>
+                                <div class="dialog-body">
+                                    <p>
+                                        <input type="hidden" name="id" value="<?= $product["id"] ?>" />
+                                        <label for="name" class="form-label">Product Name</label>
+                                        <input type="text" class="form-control" id="name" name="name" value="<?= $product['name'] ?? '' ?>" placeholder="Enter name of product">
+                                        <label for="price" class="form-label">Price</label>
+                                        <input type="text" class="form-control" id="price" name="price" value="<?= $product['price'] ?? '' ?>" placeholder="Enter the price of product">
+                                        <label for="photo" class="form-label">Photo</label>
+                                        <input type="text" class="form-control" id="photo" name="photo" value="<?= $product['photo'] ?? '' ?>" placeholder="Enter photo link">
+                                    </p>
+                                </div>
+                                <div class="dialog-footer">
+                                    <button type="button" class="btn-solid theme-secondary" commandfor="invokerDialog<?= $key ?>" command="close">Cancel</button>
+                                    <button type="submit" name="btnUpdate" class="theme-primary btn-solid btn-styled">Save</button>
+                                </div>
+                            </dialog>
+                        </form>
+
+                        <form action="" method="post">
+                            <dialog class="dialog" id="invokerDialog1<?= $key ?>" aria-labelledby="invokerDialogLabel">
+                                <div class="dialog-header">
+                                    <h1 class="dialog-title" id="invokerDialogLabel">Delete Product</h1>
+                                    <button type="button" class="btn-close" commandfor="invokerDialog1<?= $key ?>" command="close" aria-label="Close"></button>
+                                </div>
+                                <div class="dialog-body">
+                                    <p>
+                                        <input type="hidden" name="id" value="<?= $product["id"] ?>" />
+                                        Are you sure you want to delete this <?= $product["name"] ?>?
+                                    </p>
+                                </div>
+                                <div class="dialog-footer">
+                                    <button type="button" class="btn-solid theme-secondary" commandfor="invokerDialog1<?= $key ?>" command="close">Cancel</button>
+                                    <button type="submit" name="btnDelete" class="theme-primary btn-solid btn-styled">Delete</button>
+                                </div>
+                            </dialog>
+                        </form>
+                    </td>
                 </tr>
             <?php endforeach ?>
         </tbody>
